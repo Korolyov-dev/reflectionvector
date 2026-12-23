@@ -1,0 +1,11 @@
+# Контекст сборки — подпапки backend/ и frontend/ со своими .dockerignore;
+# этот файл на всякий случай, если когда-нибудь собирать из корня.
+.git/
+node_modules/
+**/node_modules/
+**/dist/
+**/bin/
+**/obj/
+**/App_Data/
+backups/
+.env

@@ -42,4 +42,21 @@ public sealed class AdminAuthController(AppDbContext db) : ControllerBase
     [HttpGet("me")]
     [Authorize(Policy = "AdminOnly")]
     public IActionResult Me() => Ok(new { isAdmin = true, userName = User.Identity?.Name });
+
+    /// <summary>Смена пароля текущего администратора (требует текущий пароль).</summary>
+    [HttpPost("change-password")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto dto)
+    {
+        var userName = User.Identity?.Name;
+        var user = await db.AdminUsers.FirstOrDefaultAsync(u => u.UserName == userName);
+        if (user is null) return Unauthorized();
+
+        if (!AdminAuthService.VerifyPassword(dto.CurrentPassword, user.PasswordHash))
+            return BadRequest(new { error = "Неверный текущий пароль." });
+
+        user.PasswordHash = AdminAuthService.HashPassword(dto.NewPassword);
+        await db.SaveChangesAsync();
+        return Ok(new { ok = true });
+    }
 }

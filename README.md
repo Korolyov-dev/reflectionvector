@@ -8,16 +8,20 @@
 reflectionvector/
   backend/    ASP.NET Core 9 (net9.0) + EF Core + SQLite — API, формы, админка
   frontend/   React 18 + TypeScript + Vite — публичный сайт и админка
-  docs/       решения и план
+  deploy/     Caddyfile, скрипты backup.sh / restore.sh / deploy.sh
+  docs/       решения, план, инструкция deploy-hostkey.md
+  docker-compose.yml  production-стек: api + web + caddy
+  .env.example        шаблон секретов и домена для деплоя
 ```
 
 ## Стек
 
 | Слой | Технологии |
 |---|---|
-| Бэкенд | ASP.NET Core 9, EF Core 9, SQLite (локально) / PostgreSQL (на сервере) |
+| Бэкенд | ASP.NET Core 9, EF Core 9, SQLite (файл на томе `rv-data`) |
 | Фронтенд | React 18, TypeScript, Vite 5, React Router 6, TanStack Query 5 |
 | Аутентификация | cookie-сессия (`rv.admin`), PBKDF2-хеш пароля, один админ-аккаунт |
+| Прод-обвязка | Docker Compose: api + nginx (web) + Caddy (HTTPS Let's Encrypt) |
 
 ## Требования
 
@@ -115,16 +119,24 @@ Vite проксирует `/api` и `/uploads` на `http://localhost:5080` (м�
 
 > Сейчас уведомления на почту группы нет: заявки сохраняются в БД и видны в админке. Отправка писем — следующий этап (нужны SMTP-параметры хостинга).
 
-## Деплой (план)
+## Деплой
 
-- Бэкенд: `dotnet publish -c Release`, хостинг за nginx, спереди HTTPS.
-- БД: переключение SQLite → PostgreSQL через строку подключения и провайдер `Npgsql.EntityFrameworkCore.PostgreSQL`.
-- Фронтенд: `npm run build` → статика в nginx.
-- Домен: `reflectionvector.ru` (+ `www`), почта и канал MAX — в разделе контактов.
+Подготовлен под стартовый VPS (1 vCPU / 1 ГБ RAM / 40 ГБ SSD, например Hostkey `vm.pico`):
+
+- `docker-compose.yml`: **api** (ASP.NET Core 9, порт 8080 внутри сети) + **web** (nginx + собранный React,
+  проксирует `/api` и `/uploads`) + **caddy** (HTTPS, Let's Encrypt; наружу открыты только 80/443).
+- Данные — SQLite и загрузки — в именованном томе `rv-data` (`/app/App_Data` внутри api), переживают пересборки.
+- Видео и тяжёлое аудио **на сервере не храним**: ссылка на VK Видео / RuTube встраивается плеером.
+- Секреты (`ADMIN_PASSWORD`) и домен (`DOMAIN`) — в `.env` на сервере (в git не попадает).
+- Пароль администратора меняется в админке: «Настройки» → «Смена пароля администратора».
+
+Полная пошаговая инструкция (DNS, Ubuntu, firewall, запуск, перенос данных, бэкапы, обновления) —
+[docs/deploy-hostkey.md](docs/deploy-hostkey.md). Коротко: скопировать `.env.example` в `.env`,
+заполнить `ADMIN_PASSWORD` и `DOMAIN`, затем `docker compose up -d --build`.
 
 ## Что ещё впереди
 
 - Заполнить сайт реальными материалами группы (лого, фото, описание, состав, аудио, видео, контакты).
 - Уведомления о заявках на почту группы (SMTP).
 - Финальный дизайн (палитра/шрифты по материалам), SEO (meta, OpenGraph, sitemap).
-- Деплой: PostgreSQL, nginx, HTTPS, домен reflectionvector.ru.
+- Перенести локальную базу с контактами на сервер (см. раздел 6 инструкции деплоя).

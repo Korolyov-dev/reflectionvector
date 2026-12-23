@@ -83,8 +83,75 @@ export function AdminPage() {
         {tab === "media" && <MediaAdmin />}
         {tab === "band" && <BandAdmin />}
         {tab === "settings" && <SettingsAdmin />}
+
+        {tab === "settings" && <PasswordAdmin />}
       </div>
     </section>
+  );
+}
+
+/** Смена пароля администратора (требует текущий пароль). */
+function PasswordAdmin() {
+  const { lang } = useI18n();
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setDone(false);
+    if (next.length < 8) {
+      setError(lang === "en" ? "New password must be at least 8 characters." : "Новый пароль должен быть не короче 8 символов.");
+      return;
+    }
+    if (next !== confirm) {
+      setError(lang === "en" ? "Passwords do not match." : "Пароли не совпадают.");
+      return;
+    }
+    try {
+      await apiSend("/admin/change-password", "POST", { currentPassword: current, newPassword: next });
+      setDone(true);
+      setCurrent("");
+      setNext("");
+      setConfirm("");
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  }
+
+  return (
+    <div className="admin-panel">
+      <form className="card admin-form" onSubmit={submit} noValidate>
+        <h2>{lang === "en" ? "Change admin password" : "Смена пароля администратора"}</h2>
+        <p className="card__meta" style={{ margin: 0 }}>
+          {lang === "en"
+            ? "Used to sign in to the admin panel. Use a long unique password."
+            : "Используется для входа в админку. Придумайте длинный уникальный пароль."}
+        </p>
+        <div className="admin-form__grid">
+          <div className="field">
+            <label htmlFor="pw-current">{lang === "en" ? "Current password" : "Текущий пароль"}</label>
+            <input id="pw-current" className="input" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
+          </div>
+          <div className="field">
+            <label htmlFor="pw-next">{lang === "en" ? "New password" : "Новый пароль"}</label>
+            <input id="pw-next" className="input" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required />
+          </div>
+          <div className="field">
+            <label htmlFor="pw-confirm">{lang === "en" ? "Repeat new password" : "Повторите новый пароль"}</label>
+            <input id="pw-confirm" className="input" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+          </div>
+        </div>
+        {error && <div className="alert alert--error" role="alert">{error}</div>}
+        {done && <div className="alert alert--success" role="status">{lang === "en" ? "Password changed." : "Пароль изменён."}</div>}
+        <div className="admin-actions">
+          <button type="submit" className="btn btn--primary btn--sm">{lang === "en" ? "Change password" : "Изменить пароль"}</button>
+        </div>
+      </form>
+    </div>
   );
 }
 

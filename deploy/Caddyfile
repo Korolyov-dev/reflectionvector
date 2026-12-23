@@ -1,0 +1,26 @@
+# Caddy: HTTPS-терминатор перед контейнером web (Nginx + React + прокси на API).
+#
+# DOMAIN приходит из docker-compose.yml (переменная окружения контейнера).
+# Caddy сам получает и продлевает сертификаты Let's Encrypt для каждого домена
+# из переменной (перечисление через пробел: "reflectionvector.ru www.reflectionvector.ru").
+# DNS домена должен указывать A-записью на IP сервера до первого запуска.
+#
+# Локальная проверка без TLS: запустить с DOMAIN=localhost (Caddy выдаст self-signed)
+# или DOMAIN=:80 (plain HTTP, только для отладки).
+
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Внутренний домен Docker-сети Compose: имя сервиса web, порт 80.
+	reverse_proxy web:80
+
+	# Логи доступа/ошибок — в stdout контейнера (видны через docker compose logs caddy).
+	log {
+		output stdout
+		format console
+	}
+}

@@ -1,15 +1,22 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using ReflectionVector.Api.Dtos;
 
 namespace ReflectionVector.Api.Controllers;
 
-/// <summary>Загрузка файлов (лого, фото, обложки, mp3). Файлы сохраняются в wwwroot/uploads.</summary>
+/// <summary>Загрузка файлов (лого, фото, обложки, mp3). Файлы сохраняются в App_Data/uploads.</summary>
 [ApiController]
 [Route("api/v1/admin/uploads")]
 [Authorize(Policy = "AdminOnly")]
-public sealed class AdminUploadsController(IWebHostEnvironment env) : ControllerBase
+public sealed class AdminUploadsController(IOptions<AdminUploadsController.UploadOptions> options) : ControllerBase
 {
+    /// <summary>Каталог загрузок; задаётся в Program.cs (App_Data/uploads, в Docker — на томе).</summary>
+    public sealed class UploadOptions
+    {
+        public string UploadsPath { get; set; } = string.Empty;
+    }
+
     private const long MaxFileSize = 64L * 1024 * 1024;
 
     private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -40,8 +47,8 @@ public sealed class AdminUploadsController(IWebHostEnvironment env) : Controller
         if (!string.IsNullOrEmpty(file.ContentType) && !AllowedMimeTypes.Contains(file.ContentType))
             return BadRequest(new { error = "Недопустимый тип содержимого файла." });
 
-        // Тот же путь, что и в Program.cs: App_Data/uploads рядом с БД.
-        var uploadsDir = Path.Combine(env.ContentRootPath, "App_Data", "uploads");
+        // Каталог загрузок берём из настроек (Program.cs): локально App_Data/uploads, в Docker — том.
+        var uploadsDir = options.Value.UploadsPath;
         Directory.CreateDirectory(uploadsDir);
 
         var fileName = $"{Guid.NewGuid():N}{extension}";

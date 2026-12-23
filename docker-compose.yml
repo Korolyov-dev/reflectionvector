@@ -1,0 +1,69 @@
+# Reflection Vector — продакшн-стек для VPS (Hostkey, стартовый тариф: 1 vCPU / 1 ГБ RAM / 40 ГБ SSD).
+#
+#   api      — ASP.NET Core 9: REST API, админка, загрузки; слушает 8080 внутри сети compose
+#   web      — Nginx + собранный React: порт 80 (внутри сети), проксирует /api и /uploads на api
+#   caddy    — HTTPS-фронтенд (Let's Encrypt), порты 80/443 на хосте
+#
+# Данные (SQLite-база + загруженные файлы) лежат в именованном томе rv-data и переживают пересборку.
+# Запуск: см. docs/deploy-hostkey.md
+
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: reflectionvector-api:latest
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # Пароль первого администратора (admin). Используется только при первом создании БД.
+      Admin__Password: "${ADMIN_PASSWORD:?Укажите ADMIN_PASSWORD в .env}"
+      # Секреты для будущих интеграций (SMTP и т.п.) можно добавить сюда же.
+    volumes:
+      - rv-data:/app/App_Data
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/8080' 2>/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    mem_limit: 384m
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: reflectionvector-web:latest
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    expose:
+      - "80"
+    mem_limit: 64m
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    environment:
+      # Домен (можно несколько через пробел). Для локального теста без TLS — DOMAIN=:80
+      DOMAIN: "${DOMAIN:-reflectionvector.ru}"
+      # E-mail для Let's Encrypt (уведомления об истечении сертификата).
+      ACME_EMAIL: "${ACME_EMAIL:-admin@reflectionvector.ru}"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  rv-data:
+  caddy-data:
+  caddy-config:

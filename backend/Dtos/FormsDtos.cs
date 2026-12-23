@@ -61,3 +61,15 @@ public sealed class UpdateStatusDto
     [Required]
     public string Status { get; set; } = string.Empty;
 }
+
+/// <summary>Смена пароля администратора: текущий пароль + новый.</summary>
+public sealed class ChangePasswordDto
+{
+    [Required]
+    [StringLength(256)]
+    public string CurrentPassword { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(256, MinimumLength = 8, ErrorMessage = "Новый пароль должен быть не короче 8 символов.")]
+    public string NewPassword { get; set; } = string.Empty;
+}
