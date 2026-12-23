@@ -1,0 +1,11 @@
+@ReflectionVector.Api_HostAddress = http://localhost:5047
+
+GET {{ReflectionVector.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{ReflectionVector.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

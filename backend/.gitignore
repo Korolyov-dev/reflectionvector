@@ -1,0 +1,11 @@
+bin/
+obj/
+App_Data/
+wwwroot/uploads/
+*.db
+*.db-shm
+*.db-wal
+# Локальные секреты (пароль админа и т.п.)
+appsettings.Development.json
+appsettings.Local.json
+.env
