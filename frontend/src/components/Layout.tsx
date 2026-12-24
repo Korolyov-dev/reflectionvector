@@ -23,7 +23,13 @@ export function Layout() {
       <header className="site-header">
         <div className="container site-header__inner">
           <NavLink to="/" className="brand" aria-label={t.brand}>
-            <span className="brand__mark" aria-hidden="true">RV</span>
+            <img
+              className="brand__logo"
+              src="/brand/logo-red.png"
+              alt=""
+              fetchPriority="high"
+              decoding="async"
+            />
             <span className="brand__text">
               <span className="brand__name">{t.brand}</span>
               <span className="brand__sub">{lang === "ru" ? "Official site" : "Вектор отражений"}</span>

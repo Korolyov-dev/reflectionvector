@@ -21,29 +21,38 @@ export function HomePage() {
     <>
       <section className="hero">
         <div className="container hero__inner">
-          <p className="hero__eyebrow">{t.hero.tagline}</p>
-          <h1 className="hero__title">
-            {lang === "ru" ? (
-              <>Вектор <em>отражений</em></>
-            ) : (
-              <>Reflection <em>Vector</em></>
-            )}
-          </h1>
-          <p className="hero__subtitle">
-            {lang === "ru" ? "Официальный сайт группы: музыка, афиша, новости и заказ выступления." : "The band's official website: music, tour dates, news and booking."}
-          </p>
-          <div className="hero__actions">
-            <Link className="btn btn--primary" to="/music">{t.hero.listen}</Link>
-            <Link className="btn btn--ghost" to="/order">{t.hero.book}</Link>
-          </div>
-          {latestRelease && (
-            <div className="hero__latest">
-              <Link to="/music" className="card card--link" style={{ padding: "18px 22px", maxWidth: 460 }}>
-                <div className="card__meta">{lang === "en" ? "Latest release" : "Новый релиз"}</div>
-                <div className="card__title" style={{ marginBottom: 0 }}>{pick(latestRelease.title, latestRelease.titleEn)}</div>
-              </Link>
+          <div className="hero__content">
+            <p className="hero__eyebrow">
+              {lang === "ru" ? "Официальный сайт · " : ""}
+              {t.hero.tagline}
+            </p>
+            <h1 className="hero__title">
+              {lang === "ru" ? (
+                <>Вектор <em>отражений</em></>
+              ) : (
+                <>Reflection <em>Vector</em></>
+              )}
+            </h1>
+            <p className="hero__subtitle">
+              {lang === "ru" ? "Музыка, афиша и новости группы. Одно пространство, где встречаются звук и его отражение." : "Music, live dates and news. One space where sound meets its reflection."}
+            </p>
+            <div className="hero__actions">
+              <Link className="btn btn--primary" to="/music">{t.hero.listen}</Link>
+              <Link className="btn btn--ghost" to="/order">{t.hero.book}</Link>
             </div>
-          )}
+            {latestRelease && (
+              <div className="hero__latest">
+                <Link to="/music" className="card card--link" style={{ padding: "18px 22px", maxWidth: 460 }}>
+                  <div className="card__meta">{lang === "en" ? "Latest release" : "Новый релиз"}</div>
+                  <div className="card__title" style={{ marginBottom: 0 }}>{pick(latestRelease.title, latestRelease.titleEn)}</div>
+                </Link>
+              </div>
+            )}
+          </div>
+          <div className="hero__art" aria-hidden="true">
+            <div className="hero__art-lines"><i /><i /></div>
+            <img src="/brand/logo-red.png" alt="" width={1536} height={1024} decoding="async" />
+          </div>
         </div>
       </section>
 
