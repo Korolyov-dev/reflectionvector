@@ -9,7 +9,7 @@ reflectionvector/
   backend/    ASP.NET Core 9 (net9.0) + EF Core + SQLite — API, формы, админка
   frontend/   React 18 + TypeScript + Vite — публичный сайт и админка
   deploy/     Caddyfile, скрипты backup.sh / restore.sh / deploy.sh
-  docs/       решения, план, инструкция deploy-hostkey.md
+  docs/       решения, план, инструкция deploy-hostkey.md, утверждённый макет design-working.md
   docker-compose.yml  production-стек: api + web + caddy
   .env.example        шаблон секретов и домена для деплоя
 ```

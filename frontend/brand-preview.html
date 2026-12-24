@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вектор отражений · рабочий вариант оформления</title>
+<!-- РАБОЧИЙ ВАРИАНТ (утверждён): светлый белый фон, красный акцент #c9303c, красный логотип, чёрный заголовок с разной толщиной слов.
+     Альтернативы ниже доступны только для сравнения. Описание — docs/design-working.md.
+     Сайт пока не перенесён на эту палитру. -->
+
+<style>
+:root{
+  --bg:#0b0d12;--surface:#12161d;--card:#161a23;--card-2:#1b202a;--line:#252b37;--line-2:#333a48;
+  --ink:#f1f2f6;--soft:#b7bac4;--muted:#9298a8;--faint:#707789;
+  --accent:#e5484d;--accent-hi:#f56065;--btn-ink:#fff;--accent-glow:rgba(229,72,77,.23);
+  --gold:#f0c28c;--gold-deep:#b9976c;
+  --display:'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+  --body:'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+}
+body[data-theme="warm"]{--bg:#0e0e10;--surface:#171616;--card:#1b1919;--card-2:#222020;--line:#312d2c;--line-2:#443b36;--ink:#f4f0ec;--soft:#c2b9af;--muted:#a09890;--faint:#857c75;--accent:#f0c28c;--accent-hi:#ffd3a0;--btn-ink:#22170c;--accent-glow:rgba(240,194,140,.20)}
+/* Светлые макеты: те же красные акценты, контраст проверяется на «бумаге» и на холодном светлом фоне. */
+body[data-theme="light"]{--bg:#f4f2ee;--surface:#eae7e1;--card:#fbfaf8;--card-2:#f6f0e9;--line:#e3ded6;--line-2:#cbc5bc;--ink:#191b21;--soft:#434752;--muted:#5e6470;--faint:#686e7a;--accent:#c8303c;--accent-hi:#a92531;--btn-ink:#fff;--accent-glow:rgba(200,48,60,.12);--nav-fill:#ece9e3;--hero-mix-rgba:255,255,255;--hero-mix-blue:transparent;color-scheme:light}
+body[data-theme="light-day"]{--bg:#ffffff;--surface:#f5f7fb;--card:#ffffff;--card-2:#eef3f9;--line:#e1e6ee;--line-2:#c9d1dd;--ink:#111722;--soft:#3f4a5e;--muted:#566176;--faint:#5c6679;--accent:#c9303c;--accent-hi:#a92531;--btn-ink:#fff;--accent-glow:rgba(201,48,60,.10);--nav-fill:#f1f4f9;--hero-mix-rgba:255,255,255;--hero-mix-blue:rgba(120,147,199,.14);color-scheme:light}
+body[data-theme="light"] .nav a:hover,body[data-theme="light"] .nav a.on,
+body[data-theme="light-day"] .nav a:hover,body[data-theme="light-day"] .nav a.on{background:var(--nav-fill)}
+body[data-theme="light"] .site-header,body[data-theme="light-day"] .site-header{background:color-mix(in srgb,var(--bg) 94%,transparent)}
+body[data-theme="light"] .hero::before,body[data-theme="light-day"] .hero::before{background:radial-gradient(55% 72% at 80% 22%,var(--accent-glow),transparent 74%),radial-gradient(42% 56% at 8% 36%,var(--hero-mix-blue),transparent 72%)}
+body[data-theme="light"] .event,body[data-theme="light-day"] .event{box-shadow:0 2px 4px rgba(34,29,21,.035)}
+body[data-theme="light"] .card__media{background:radial-gradient(circle at 50% 38%,#ffffff,var(--card-2) 85%)}
+body[data-theme="light-day"] .card__media{background:radial-gradient(circle at 50% 38%,#ffffff,var(--card-2) 85%)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+.container{width:min(1180px,100%);margin:0 auto;padding:0 32px}
+
+/* ── панель просмотра (только макет) ───────────────────────── */
+.review{position:sticky;top:0;z-index:20;background:rgba(19,21,27,.95);border-bottom:1px solid #30343e;backdrop-filter:blur(8px)}
+.review__in{display:flex;align-items:center;gap:22px;min-height:62px;flex-wrap:wrap}
+.review__label{font-size:11px;font-weight:700;letter-spacing:.17em;color:var(--faint);text-transform:uppercase}
+.seg{display:flex;flex-wrap:wrap;gap:3px;padding:4px;border:1px solid #323741;border-radius:10px;background:#0e0f13;min-width:0}
+.seg button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:7px;background:transparent;color:#a8aebb;padding:7px 12px;font-size:12.5px;font-weight:600;line-height:1.2}
+.seg button:hover{color:#fff}
+.seg button.on{background:#f0c28c;color:#18120b}
+.swatch-dot{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.35)}
+.review__sep{width:1px;height:22px;background:#323741}
+.review__hint{margin-left:auto;color:var(--muted);font-size:12px}
+
+/* ── шапка сайта ─────────────────────────────────────────────── */
+.site-header{position:sticky;top:63px;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(140%) blur(12px);border-bottom:1px solid var(--line)}
+.site-header__inner{display:flex;align-items:center;gap:22px;min-height:88px}
+.brand{display:flex;align-items:center;gap:20px;flex:none}
+.brand img{display:block;height:60px;width:auto}
+.brand__words{display:flex;flex-direction:column;line-height:1.12;font-family:var(--display)}
+.brand__name{font-size:17px;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
+.brand__sub{margin-top:3px;color:var(--muted);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:1px;margin-left:auto}
+.nav a{padding:8px 9px;border-radius:6px;font-size:13px;font-weight:550;color:var(--soft);white-space:nowrap}
+.nav a:hover,.nav a.on{color:var(--ink);background:rgba(255,255,255,.06)}
+.nav a.nav__cta{padding:10px 15px;margin-left:9px;background:var(--accent);color:var(--btn-ink);font-weight:700;font-size:12.5px}
+.nav a.nav__cta:hover{background:var(--accent-hi)}
+.lang{display:flex;border:1px solid var(--line-2);border-radius:7px;overflow:hidden;flex:none}
+.lang span{padding:5px 8px;font-size:10.5px;font-weight:700;color:var(--muted)}
+.lang .on{color:var(--ink);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+
+/* ── главный экран ─────────────────────────────────────────── */
+.hero{position:relative;overflow:hidden;padding:92px 0 88px}
+.hero::before{content:'';position:absolute;inset:-25% -10% auto -10%;height:100%;pointer-events:none;background:radial-gradient(55% 62% at 80% 20%,var(--accent-glow),transparent 72%),radial-gradient(38% 52% at 10% 42%,rgba(103,92,137,.13),transparent 70%)}
+.hero__inner{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:58px;align-items:center}
+.eyebrow{display:flex;align-items:center;gap:12px;margin:0 0 22px;color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.eyebrow::before{content:'';width:30px;height:1px;background:var(--accent);opacity:.85}
+h1{margin:0 0 25px;max-width:640px;font-family:var(--display);font-size:clamp(46px,6.3vw,86px);font-weight:800;line-height:.96;letter-spacing:-.045em;color:var(--ink)}
+h1 em{font-style:normal;font-weight:300;color:var(--ink)}
+body[data-theme="red"] h1 em,body[data-theme="warm"] h1 em{color:var(--accent)}
+.hero__lead{max-width:44ch;margin:0 0 32px;font-size:18px;line-height:1.55;color:var(--soft)}
+.actions{display:flex;flex-wrap:wrap;gap:11px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 21px;border-radius:8px;border:1px solid transparent;font-size:14px;font-weight:650;line-height:1.2}
+.btn--primary{background:var(--accent);color:var(--btn-ink)}
+.btn--primary:hover{background:var(--accent-hi)}
+.btn--ghost{border-color:var(--line-2);color:var(--ink);background:transparent}
+.btn--ghost:hover{border-color:var(--accent)}
+.hero__meta{display:flex;align-items:center;gap:12px;margin-top:36px;font-size:10.5px;font-weight:600;letter-spacing:.14em;color:var(--faint)}
+.hero__meta i{display:block;width:24px;height:1px;background:var(--line-2)}
+.hero__art{position:relative;display:flex;justify-content:center;align-items:center;min-height:390px}
+.hero__art img{position:relative;display:block;width:min(100%,450px);height:auto}
+.hero__art::before,.hero__art::after{content:'';position:absolute;border-radius:50%;border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);width:330px;height:330px}
+.hero__art::after{width:430px;height:430px;border-color:color-mix(in srgb,var(--accent) 14%,transparent)}
+.ring-lines{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ring-lines i{position:absolute;left:-8%;width:116%;height:1px;transform:rotate(-13deg);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 30%,transparent) 30%,transparent 35%,color-mix(in srgb,var(--accent) 20%,transparent) 46%,transparent 50%,color-mix(in srgb,var(--accent) 28%,transparent) 60%,transparent 100%)}
+.ring-lines i:first-child{top:42%}.ring-lines i:last-child{top:53%;opacity:.5}
+
+/* ── под блоком: состав палитры ─────────────────────────────── */
+.pal-note{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface) 65%,var(--bg))}
+.pal-note__in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-height:60px}
+.swatches{display:flex;gap:22px;flex-wrap:wrap}
+.sw{display:inline-flex;align-items:center;gap:8px;color:var(--soft);font:11px ui-monospace,Consolas,monospace}
+.sw i{display:inline-block;width:13px;height:13px;border:1px solid var(--line-2);border-radius:50%}
+.pal-note small{font-size:10px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+
+/* ── секции превью ───────────────────────────────────────────── */
+.section{padding:62px 0}
+.section--alt{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.head h2{font-family:var(--display);font-weight:780;font-size:clamp(28px,3.5vw,40px);letter-spacing:-.03em;line-height:1.05;margin:0}
+.head .link{border:1px solid var(--line-2);border-radius:7px;padding:8px 13px;font-size:12px;color:var(--soft)}
+.event{display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:24px;padding:22px 26px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.date{text-align:center}.date strong{font-family:var(--display);display:block;font-size:34px;font-weight:750;line-height:1}
+.date span{display:block;margin-top:8px;font-size:9.5px;color:var(--accent);font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+.event h3{margin:0 0 4px;font-size:19px;font-weight:650}.event p{margin:0;color:var(--muted);font-size:13px}
+
+/* ── карточки артиста, альбома, видео ────────────────────────── */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{padding:22px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.card__media{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border-radius:8px;border:1px solid var(--line);background:radial-gradient(circle at 50% 40%,var(--card-2),var(--surface));overflow:hidden}
+.card__media img{width:64%;height:auto}
+.card__media--member img{width:auto;height:62%}
+.card h3{margin:18px 0 4px;font-size:18px;font-weight:650;letter-spacing:-.01em}
+.card .role{margin:0;color:var(--accent);font-size:12px;font-weight:650;letter-spacing:.04em}
+.card .caption{margin:10px 0 0;color:var(--muted);font-size:13px}
+.player{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:color-mix(in srgb,var(--surface) 80%,var(--bg));margin-top:16px}
+.player i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--btn-ink);font-size:11px;font-style:normal}
+.player span{font-size:13px;font-weight:550}.player small{margin-left:auto;color:var(--muted);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.chips a{padding:12px 20px;border:1px solid var(--line-2);border-radius:8px;font-size:13px;font-weight:600;background:var(--card)}
+.chips .chip-accent{border-color:var(--accent);color:var(--accent)}
+.field{display:grid;gap:6px;margin-bottom:14px}.field label{font-size:12.5px;font-weight:600;color:var(--soft)}
+.field input,.field textarea{width:100%;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);padding:12px 14px;font:14px var(--body)}
+.field input:focus,.field textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent) 18%,transparent);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+
+.site-footer{padding:32px 0;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+@media(max-width:1180px){
+  .site-header__inner{gap:13px}.brand{gap:14px}.brand img{height:52px}.brand__name{font-size:15px}.nav a{padding:7px 6px;font-size:12px}.nav a.nav__cta{padding:8px 11px;margin-left:5px;font-size:11.5px}
+  .hero__inner{gap:30px}.hero__art img{width:min(100%,380px)}.hero__art::before{width:280px;height:280px}.hero__art::after{width:360px;height:360px}
+}
+@media(max-width:980px){
+  .site-header{top:0;position:relative}.site-header__inner{flex-wrap:wrap;padding-top:12px;padding-bottom:8px}.brand__words{min-width:0}
+  .nav{width:100%;flex-wrap:wrap;margin-left:0;padding-bottom:4px}.nav a{font-size:12.5px;padding:8px 10px}.nav a.nav__cta{margin-left:4px}
+  .lang{margin-left:auto}.hero{padding:62px 0 70px}.hero__inner{grid-template-columns:1fr}.hero__art{min-height:300px}.hero__art img{width:min(90%,390px)}
+  .grid{grid-template-columns:1fr 1fr}.review__hint{display:none}.review__in{gap:12px;padding-top:10px;padding-bottom:10px}
+  .review__sep{display:none}
+}
+@media(max-width:620px){
+  .container{padding:0 20px}.hero{padding:50px 0 62px}.hero__lead{font-size:16px}.actions{gap:8px}.btn{padding:12px 16px;font-size:13px}
+  .hero__meta{display:none}.hero__art{min-height:265px}.hero__art img{width:min(100%,320px)}
+  .grid{grid-template-columns:1fr}.two{grid-template-columns:1fr}.event{grid-template-columns:58px 1fr;gap:12px;padding:20px 16px}.event .btn{display:none}
+  .section{padding:42px 0}.brand img{height:52px}
+  .site-header__inner{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;padding-top:10px;padding-bottom:10px;min-height:0}
+  .brand{grid-column:1;grid-row:1}.lang{grid-column:2;grid-row:1;justify-self:start;margin-left:0}
+  .nav{grid-column:1/-1;grid-row:2;width:100%;min-width:0;flex-wrap:wrap;padding-bottom:0}.nav a{padding:7px 8px}
+  .review__label{display:none}.seg button{padding:6px 9px;font-size:11px;white-space:nowrap}.review__in{gap:8px}
+  .seg{gap:2px;padding:3px}.review__sep{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body data-theme="light-day">
+
+<!-- Панель для сравнения внутри макета. На настоящем сайте её не будет. -->
+<div class="review" role="region" aria-label="Просмотр вариантов макета">
+  <div class="container review__in">
+    <span class="review__label">Макет</span>
+    <div class="seg" role="group" aria-label="Логотип" id="logo-group">
+      <button type="button" data-logo="burgundy"><span class="swatch-dot" style="background:#650b27"></span>Бордовый</button>
+      <button type="button" data-logo="burgundy-gold"><span class="swatch-dot" style="background:linear-gradient(135deg,#790e2e 50%,#d9b587 50%)"></span>Бордо + золото</button>
+      <button type="button" data-logo="red" class="on"><span class="swatch-dot" style="background:#e5484d"></span>Красный</button>
+      <button type="button" data-logo="red-white"><span class="swatch-dot" style="background:linear-gradient(135deg,#e5484d 50%,#fff 50%)"></span>Красный + белая надпись</button>
+    </div>
+    <span class="review__sep" aria-hidden="true"></span>
+    <div class="seg" role="group" aria-label="Фон и акцент сайта" id="theme-group">
+      <button type="button" data-theme="red"><span class="swatch-dot" style="background:#e5484d"></span>Тёмный</button>
+      <button type="button" data-theme="warm"><span class="swatch-dot" style="background:#f0c28c"></span>Тёплый</button>
+      <button type="button" data-theme="light"><span class="swatch-dot" style="background:#f4f2ee"></span>Светлый тёплый</button>
+      <button type="button" data-theme="light-day" class="on"><span class="swatch-dot" style="background:#ffffff;border-color:#c9d1dd"></span>Светлый белый</button>
+    </div>
+    <span class="review__hint">Сайт пока не изменён — выбираем оформление</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href="#" class="brand" aria-label="Вектор отражений — главная">
+      <img id="header-logo" src="/brand/logo-red-white.png" alt="Вектор отражений" width="768" height="512">
+      <span class="brand__words"><span class="brand__name">Вектор отражений</span><span class="brand__sub">Official site</span></span>
+    </a>
+    <nav class="nav" aria-label="Главное меню">
+      <a href="#about" class="on">О группе</a><a href="#music">Музыка</a><a href="#video">Видео</a><a href="#band">Состав</a><a href="#booking">Контакты</a>
+      <a href="#booking" class="nav__cta">Заказать выступление</a>
+    </nav>
+    <div class="lang" aria-label="Язык сайта"><span class="on">RU</span><span>EN</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container hero__inner">
+      <div>
+        <p class="eyebrow">Официальный сайт · Reflection Vector</p>
+        <h1>Вектор <em>отражений</em></h1>
+        <p class="hero__lead">Музыка, афиша и новости группы. Одно пространство, где встречаются звук и его отражение.</p>
+        <div class="actions">
+          <a href="#music" class="btn btn--primary">Слушать музыку <span aria-hidden="true">→</span></a>
+          <a href="#booking" class="btn btn--ghost">Заказать выступление</a>
+        </div>
+        <div class="hero__meta"><span>ТВОРЧЕСТВО</span><i aria-hidden="true"></i><span>СЦЕНА</span><i aria-hidden="true"></i><span>ЖИВОЙ ЗВУК</span></div>
+      </div>
+      <div class="hero__art">
+        <div class="ring-lines"><i></i><i></i></div>
+        <img id="hero-logo" src="/brand/logo-red-white.png" alt="Знак «Вектор отражений»" width="768" height="512">
+      </div>
+    </div>
+  </section>
+
+  <div class="pal-note"><div class="container pal-note__in"><div class="swatches" id="swatches"></div><small id="palette-name">Палитра: предложение</small></div></div>
+
+  <section class="section" id="about">
+    <div class="container">
+      <div class="head"><h2>Ближайшие выступления</h2><a class="link" href="#">Вся афиша →</a></div>
+      <article class="event">
+        <div class="date"><strong>15</strong><span>января</span></div>
+        <div><h3>Клуб «Заря»</h3><p>Москва · Живой звук · 19:00</p></div>
+        <a href="#" class="btn btn--primary">Билеты ↗</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="music">
+    <div class="container">
+      <div class="head"><h2>Слушайте музыку</h2><a class="link" href="#">Все релизы →</a></div>
+      <div class="grid">
+        <article class="card">
+          <div class="card__media"><img id="album-logo" src="/brand/logo-red-white.png" alt="Обложка релиза — макет"></div>
+          <div class="tag">Новый релиз</div>
+          <h3>Тот первый звук</h3>
+          <p class="caption">Сингл · макет карточки</p>
+          <div class="player"><i aria-hidden="true">▶</i><span>Тот первый звук</span><small>3:35</small></div>
+        </article>
+        <article class="card">
+          <div class="card__media"><img id="album-logo2" src="/brand/logo-red-white.png" alt="Обложка релиза — макет"></div>
+          <div class="tag" style="background:transparent;color:var(--muted);border:1px solid var(--line-2)">Альбом</div>
+          <h3>Обратная сторона</h3>
+          <p class="caption">Пример оформления обложки знаком</p>
+          <div class="player"><i aria-hidden="true">▶</i><span>Отражение</span><small>4:12</small></div>
+        </article>
+        <article class="card" id="video">
+          <div class="card__media card__media--member"><img id="video-logo" src="/brand/logo-red-white.png" alt="Заглушка видео — макет"></div>
+          <div class="tag">Клип</div>
+          <h3>Живое видео</h3>
+          <p class="caption">Здесь будет плеер ВКонтакте</p>
+          <div class="player"><i aria-hidden="true">↗</i><span>Смотреть на VK Видео</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="band">
+    <div class="container">
+      <div class="head"><h2>Знакомьтесь — группа</h2><a class="link" href="#">О группе →</a></div>
+      <div class="two">
+        <div class="card">
+          <h3 style="margin-top:0">Вектор отражений</h3>
+          <p class="caption" style="margin-bottom:18px">Текст показывается в стилях сайта: ровная типографика, спокойный фокус на главном. Фотографии и материалы группы появятся здесь после загрузки настоящего контента.</p>
+          <a href="#" class="btn btn--ghost">Подробнее ↗</a>
+        </div>
+        <div class="card" id="booking">
+          <h3 style="margin-top:0">Напишите нам</h3>
+          <p class="caption" style="margin-bottom:16px">Вопрос об участии в событии или сотрудничестве?</p>
+          <div class="field"><label for="demo-name">Ваше имя</label><input id="demo-name" value="Пример поля"></div>
+          <div class="field"><label for="demo-contact">Телефон</label><input id="demo-contact" value="+7 900 000-00-00"></div>
+          <button class="btn btn--primary" type="button">Отправить заявку</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="container foot"><span>© 2026 Вектор отражений. Оформление для обсуждения.</span><span>Логотип · палитра · типографика</span></div></footer>
+
+<script>
+(function(){
+  'use strict';
+  // НАСТРОЙКИ РАБОЧЕГО ВАРИАНТА (утверждено заказчиком, см. docs/design-working.md).
+  // По умолчанию открываются: тема 'light-day' (светлый белый) + логотип 'red' (красный знак и надпись).
+  // Варианты: logo — 'red' | 'red-white' | 'burgundy' | 'burgundy-gold';
+  //            theme — 'light-day' | 'light' | 'red' | 'warm'.
+  var DEFAULT_LOGO = 'red';
+  var DEFAULT_THEME = 'light-day';
+  var logos = { 'burgundy':'/brand/logo-burgundy.png', 'burgundy-gold':'/brand/logo-burgundy-gold.png', 'red':'/brand/logo-red.png', 'red-white':'/brand/logo-red-white.png' };
+  var palettes = {
+    red: {
+      name: 'Тёмная основа · красный акцент',
+      sw: [
+        ['#0b0d12','фон'], ['#161a23','карточки'], ['#e5484d','акценты и кнопки'], ['#eef1f7','основной текст'], ['#9aa3b8','второстепенный текст']
+      ]
+    },
+    warm: {
+      name: 'Тёплая основа · золотистый акцент',
+      sw: [
+        ['#0e0e10','фон'], ['#1b1919','карточки'], ['#f0c28c','акценты и кнопки'], ['#f4f0ec','основной текст'], ['#a09890','второстепенный текст']
+      ]
+    },
+    light: {
+      name: 'Светлая тёплая основа · красный акцент',
+      sw: [
+        ['#f4f2ee','фон'], ['#fbfaf8','карточки'], ['#c8303c','акценты и кнопки'], ['#191b21','основной текст'], ['#434752','второстепенный текст']
+      ]
+    },
+    'light-day': {
+      name: 'Светлая белая основа · красный акцент',
+      sw: [
+        ['#ffffff','фон'], ['#f5f7fb','секции'], ['#c9303c','акценты и кнопки'], ['#111722','основной текст'], ['#3f4a5e','второстепенный текст']
+      ]
+    }
+  };
+  var allowedLogos = ['burgundy','burgundy-gold','red','red-white'];
+  var allowedThemes = ['red','warm','light','light-day'];
+
+  function pickLogo(key){
+    // По умолчанию показываем красный знак с белой надписью; ?logo=red|burgundy|burgundy-gold — остальные.
+    if (allowedLogos.indexOf(key) < 0) key = DEFAULT_LOGO;
+    document.querySelectorAll('#header-logo, #hero-logo, #album-logo, #album-logo2, #video-logo').forEach(function(img){
+      img.src = logos[key];
+    });
+    document.querySelectorAll('#logo-group button').forEach(function(b){
+      var on = b.getAttribute('data-logo') === key;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function pickTheme(key){
+    if (allowedThemes.indexOf(key) < 0) key = DEFAULT_THEME;
+    document.body.setAttribute('data-theme', key);
+    // На светлом фоне логотип работает без светлой надписи: подставляем исходный красный знак,
+    // если пользователь не выбрал другой логотип вручную. При переключении на тёмный можно
+    // вернуть «red-white».
+    var logoButton = document.querySelector('#logo-group button.on');
+    var currentLogo = logoButton ? logoButton.getAttribute('data-logo') : 'red-white';
+    if ((key === 'light' || key === 'light-day') && (currentLogo === 'red-white' || currentLogo === 'red')) {
+      pickLogo('red');
+    }
+    if ((key === 'red' || key === 'warm') && currentLogo === 'red') {
+      pickLogo('red-white');
+    }
+    document.querySelectorAll('#theme-group button').forEach(function(b){
+      var on = b.getAttribute('data-theme') === key;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var p = palettes[key];
+    document.getElementById('palette-name').textContent = p.name;
+    var host = document.getElementById('swatches');
+    host.textContent = '';
+    p.sw.forEach(function(pair){
+      var row = document.createElement('span'); row.className = 'sw';
+      var dot = document.createElement('i'); dot.style.background = pair[0];
+      var text = document.createElement('span'); text.textContent = pair[0].toUpperCase();
+      row.appendChild(dot); row.appendChild(text); host.appendChild(row);
+    });
+  }
+  document.querySelectorAll('#logo-group button').forEach(function(b){ b.addEventListener('click', function(){ pickLogo(b.getAttribute('data-logo')); }); });
+  document.querySelectorAll('#theme-group button').forEach(function(b){ b.addEventListener('click', function(){ pickTheme(b.getAttribute('data-theme')); }); });
+
+  var q = new URLSearchParams(window.location.search);
+  pickTheme(q.get('theme'));
+  pickLogo(q.get('logo') || DEFAULT_LOGO);
+})();
+</script>
+</body>
+</html>
