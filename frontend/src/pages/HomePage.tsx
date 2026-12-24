@@ -34,7 +34,7 @@ export function HomePage() {
               )}
             </h1>
             <p className="hero__subtitle">
-              {lang === "ru" ? "Музыка, афиша и новости группы. Одно пространство, где встречаются звук и его отражение." : "Music, live dates and news. One space where sound meets its reflection."}
+              {lang === "ru" ? "Твоя музыка - твоё отражение." : "Your music is your reflection."}
             </p>
             <div className="hero__actions">
               <Link className="btn btn--primary" to="/music">{t.hero.listen}</Link>
